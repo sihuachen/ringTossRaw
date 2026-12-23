@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0416">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Night Market Ring Toss · 100-Level H5 Game</title>
+<style>
+/*__FONTS__*/
+/*__STYLE__*/
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="game" width="1080" height="1920" aria-label="Night market ring toss game"></canvas>
+
+    <!-- Home -->
+    <section id="scrHome" class="screen show">
+      <button id="btnSound" class="sound-btn" type="button">SOUND: ON</button>
+      <div class="home-top">
+        <div class="home-badge"><i></i>NIGHT MARKET · 100 LEVELS<i></i></div>
+        <h1 class="title"><span class="t1">NIGHT MARKET</span><span class="t2">RING TOSS</span></h1>
+        <p class="subtitle">One prize. Three rings.<br>Land the ring — and make it stay.</p>
+      </div>
+      <div class="home-bottom">
+        <button id="btnContinue" class="btn primary big" type="button">PLAY · LEVEL 1</button>
+        <div class="home-row">
+          <button id="btnSelect" class="btn ghost" type="button">LEVEL SELECT</button>
+          <button id="btnHelp" class="btn ghost" type="button">HOW TO PLAY</button>
+        </div>
+        <div class="home-foot">Cleared <b id="homeCleared">0</b>/100 · Stars <b id="homeStars">0</b>/300</div>
+      </div>
+    </section>
+
+    <!-- Level select -->
+    <section id="scrSelect" class="screen">
+      <div class="select-head">
+        <button id="btnSelectBack" class="back-btn" type="button" aria-label="Back to home"><span></span></button>
+        <div class="select-titles">
+          <div class="select-title">LEVEL SELECT</div>
+          <div id="selectProgress" class="select-progress">Cleared 0 / 100 · Stars 0 / 300</div>
+        </div>
+      </div>
+      <div id="selectList" class="select-list"></div>
+    </section>
+
+    <!-- In-game HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <button id="btnPause" class="pause-btn" type="button" aria-label="Pause"><i></i><i></i></button>
+        <div class="hud-title">
+          <div class="hud-lvl"><span id="hudChapter">CH 1 · Night Market Basics</span><b id="hudLevel">First Throw</b></div>
+          <div id="hudGoal" class="hud-goal">Target: Strawberry</div>
+        </div>
+        <div class="hud-scorebox">
+          <div id="hudRingsBig">3</div>
+          <div class="lbl">RINGS</div>
+        </div>
+      </div>
+      <div class="hud-row">
+        <div id="hudRings" class="hud-rings"></div>
+        <div id="hudTags" class="hud-tags"></div>
+        <div id="hudWind" class="hud-wind hidden">WIND →</div>
+      </div>
+    </div>
+    <div id="hintBar" class="hint-bar hidden">Drag to aim · Release to throw</div>
+
+    <!-- Pause -->
+    <div id="modalPause" class="modal">
+      <div class="card">
+        <div class="modal-title">PAUSED</div>
+        <div class="modal-sub">Take a breath. Your booth will wait.</div>
+        <div class="btn-col">
+          <button id="btnResume" class="btn primary" type="button">RESUME</button>
+          <div class="btn-row">
+            <button id="btnPauseRestart" class="btn ghost" type="button">RETRY LEVEL</button>
+            <button id="btnPauseSelect" class="btn ghost" type="button">LEVEL SELECT</button>
+          </div>
+          <button id="btnPauseSound" class="text-btn" type="button">SOUND: ON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div id="modalResult" class="modal">
+      <div class="card">
+        <div id="resTitle" class="res-title win">RINGED!</div>
+        <div id="resStars" class="res-stars"></div>
+        <div id="resSub" class="res-sub"></div>
+        <div id="resStats" class="res-stats"></div>
+        <div class="res-rule">1 ring = ★★★ · 2 rings = ★★ · 3 rings = ★</div>
+        <div class="btn-col">
+          <button id="btnNext" class="btn primary" type="button">NEXT LEVEL →</button>
+          <div class="btn-row">
+            <button id="btnAgain" class="btn ghost" type="button">PLAY AGAIN</button>
+            <button id="btnResultSelect" class="btn ghost" type="button">LEVEL SELECT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- How to play -->
+    <div id="modalHelp" class="modal">
+      <div class="card">
+        <div class="modal-title">HOW TO PLAY</div>
+        <div class="modal-sub">One prize · three rings · make it stay</div>
+        <div class="help-list">
+          <div class="rule">
+            <div class="rule-no">1</div>
+            <div class="rule-body"><b>DRAG TO AIM</b><span>Press and drag anywhere on the screen. Drag farther to throw farther; lean left or right to steer the ring.</span></div>
+          </div>
+          <div class="rule">
+            <div class="rule-no">2</div>
+            <div class="rule-body"><b>ONE PRIZE PER BOOTH</b><span>Each booth has a single glowing TARGET. The dotted arc shows the flight and the golden ring shows where your ring comes to rest. Land it inside the target's dashed zone.</span></div>
+          </div>
+          <div class="rule">
+            <div class="rule-no">3</div>
+            <div class="rule-body"><b>SLIPPERY TABLES</b><span>From Chapter 2 the table gets slick. Your ring skids after landing: watch the LAND ring (where it touches down) and the bright REST ring (where it stops). Let it slide onto the prize — or slide right off!</span></div>
+          </div>
+          <div class="rule">
+            <div class="rule-no">4</div>
+            <div class="rule-body"><b>RISING DIFFICULTY</b><span>From Level 3 every prize moves; tables start to skid at Level 11, depth sway joins at Level 21 and wind picks up at Level 31. Prizes get farther every level. Lead your shots and stay calm.</span></div>
+          </div>
+          <div class="rule rules-tip">
+            <div class="rule-no">!</div>
+            <div class="rule-body"><b>STARS</b><span>You get three rings per level. Clear it with your first ring for 3 stars, your second for 2 stars, or your last ring for 1 star. 100 levels, 300 stars — good luck!</span></div>
+          </div>
+        </div>
+        <div class="btn-col">
+          <button id="btnHelpClose" class="btn primary" type="button">GOT IT — LET'S TOSS</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/*__SCRIPTS__*/
+</script>
+</body>
+</html>

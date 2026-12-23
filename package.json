@@ -1,0 +1,12 @@
+{
+  "name": "night-market-ring-toss",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Night Market Ring Toss — 100-level single-target H5 ring toss game (single file, zero dependencies)",
+  "scripts": {
+    "build": "node build.mjs",
+    "fonts": "node scripts/fetch-fonts.mjs",
+    "test": "node tests/levels.test.mjs && node tests/game.test.mjs",
+    "serve": "python3 -m http.server 8080"
+  }
+}
