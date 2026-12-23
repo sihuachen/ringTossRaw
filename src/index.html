@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Night Market Ring Toss · 100-Level H5 Game</title>
+<script defer src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 <style>
 /*__FONTS__*/
 /*__STYLE__*/
@@ -19,7 +20,8 @@
 
     <!-- Home -->
     <section id="scrHome" class="screen show">
-      <button id="btnSound" class="sound-btn" type="button">SOUND: ON</button>
+      <button id="btnPrivacy" class="corner-btn left" type="button">PRIVACY</button>
+      <button id="btnSound" class="corner-btn right" type="button">SOUND: ON</button>
       <div class="home-top">
         <div class="home-badge"><i></i>NIGHT MARKET · 100 LEVELS<i></i></div>
         <h1 class="title"><span class="t1">NIGHT MARKET</span><span class="t2">RING TOSS</span></h1>
@@ -52,7 +54,7 @@
       <div class="hud-top">
         <button id="btnPause" class="pause-btn" type="button" aria-label="Pause"><i></i><i></i></button>
         <div class="hud-title">
-          <div class="hud-lvl"><span id="hudChapter">CH 1 · Night Market Basics</span><b id="hudLevel">First Throw</b></div>
+          <div id="hudLevel" class="hud-level">First Throw</div>
           <div id="hudGoal" class="hud-goal">Target: Strawberry</div>
         </div>
         <div class="hud-scorebox">
@@ -79,7 +81,10 @@
             <button id="btnPauseRestart" class="btn ghost" type="button">RETRY LEVEL</button>
             <button id="btnPauseSelect" class="btn ghost" type="button">LEVEL SELECT</button>
           </div>
-          <button id="btnPauseSound" class="text-btn" type="button">SOUND: ON</button>
+          <div class="modal-links">
+            <button id="btnPauseSound" class="text-btn" type="button">SOUND: ON</button>
+            <button id="btnPausePrivacy" class="text-btn" type="button">PRIVACY</button>
+          </div>
         </div>
       </div>
     </div>
@@ -91,7 +96,7 @@
         <div id="resStars" class="res-stars"></div>
         <div id="resSub" class="res-sub"></div>
         <div id="resStats" class="res-stats"></div>
-        <div class="res-rule">1 ring = ★★★ · 2 rings = ★★ · 3 rings = ★</div>
+        <div class="res-rule">1 ring ★★★ · 2 rings ★★ · 3 rings ★</div>
         <div class="btn-col">
           <button id="btnNext" class="btn primary" type="button">NEXT LEVEL →</button>
           <div class="btn-row">
@@ -110,27 +115,40 @@
         <div class="help-list">
           <div class="rule">
             <div class="rule-no">1</div>
-            <div class="rule-body"><b>DRAG TO AIM</b><span>Press and drag anywhere on the screen. Drag farther to throw farther; lean left or right to steer the ring.</span></div>
+            <div class="rule-body"><b>DRAG TO AIM</b><span>Drag anywhere to aim. Farther = stronger; left or right steers. Release to throw.</span></div>
           </div>
           <div class="rule">
             <div class="rule-no">2</div>
-            <div class="rule-body"><b>ONE PRIZE PER BOOTH</b><span>Each booth has a single glowing TARGET. The dotted arc shows the flight and the golden ring shows where your ring comes to rest. Land it inside the target's dashed zone.</span></div>
+            <div class="rule-body"><b>ONE PRIZE</b><span>Land the ring on the glowing prize and keep it inside the dashed zone.</span></div>
           </div>
           <div class="rule">
             <div class="rule-no">3</div>
-            <div class="rule-body"><b>SLIPPERY TABLES</b><span>From Chapter 2 the table gets slick. Your ring skids after landing: watch the LAND ring (where it touches down) and the bright REST ring (where it stops). Let it slide onto the prize — or slide right off!</span></div>
+            <div class="rule-body"><b>SLIPPERY TABLES</b><span>Level 11+: the table skids. Dashed ring = landing · solid bright ring = where it rests.</span></div>
           </div>
           <div class="rule">
             <div class="rule-no">4</div>
-            <div class="rule-body"><b>RISING DIFFICULTY</b><span>From Level 3 every prize moves; tables start to skid at Level 11, depth sway joins at Level 21 and wind picks up at Level 31. Prizes get farther every level. Lead your shots and stay calm.</span></div>
-          </div>
-          <div class="rule rules-tip">
-            <div class="rule-no">!</div>
-            <div class="rule-body"><b>STARS</b><span>You get three rings per level. Clear it with your first ring for 3 stars, your second for 2 stars, or your last ring for 1 star. 100 levels, 300 stars — good luck!</span></div>
+            <div class="rule-body"><b>RISING DIFFICULTY</b><span>Level 3+ moving · 21+ sway · 31+ wind. Three rings: 1 ring ★★★ · 2 ★★ · 3 ★.</span></div>
           </div>
         </div>
         <div class="btn-col">
           <button id="btnHelpClose" class="btn primary" type="button">GOT IT — LET'S TOSS</button>
+          <button id="btnHelpPrivacy" class="text-btn" type="button">PRIVACY</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Privacy -->
+    <div id="modalPrivacy" class="modal">
+      <div class="card">
+        <div class="modal-title">PRIVACY</div>
+        <div class="privacy-text">
+          <p><b>Night Market Ring Toss</b> has no accounts and does not collect personal information.</p>
+          <p>Level progress and sound preference stay on your device using local storage only.</p>
+          <p>When played on a game portal, the portal may provide its own SDK, ads and analytics under its own privacy policy.</p>
+          <p>Fonts: Baloo 2 and Lilita One, licensed under the SIL Open Font License 1.1.</p>
+        </div>
+        <div class="btn-col">
+          <button id="btnPrivacyClose" class="btn primary" type="button">CLOSE</button>
         </div>
       </div>
     </div>

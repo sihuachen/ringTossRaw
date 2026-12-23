@@ -96,7 +96,7 @@
     pointer: { down: false, sx: 0, sy: 0, x: 0, y: 0 },
     particles: [], floaters: [],
     time: 0, runTime: 0, shake: 0, paused: false,
-    save: defaultSave(), unlockAll: false,
+    save: defaultSave(), unlockAll: false, portalMuted: false,
     result: null,
   };
 
@@ -119,7 +119,7 @@
   // ── 音效 ──────────────────────────────────────────────────────
   let actx = null;
   function ensureAudio() {
-    if (G.save.muted) return null;
+    if (isMuted()) return null;
     try {
       if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === 'suspended') actx.resume();
@@ -153,7 +153,9 @@
     click() { tone(720, 0.06, 'square', 0.04); },
     star() { tone(1320, 0.2, 'sine', 0.07); },
   };
-  function vibrate(ms) { try { if (navigator.vibrate && !G.save.muted) navigator.vibrate(ms); } catch (e) {} }
+  const portal = (typeof window !== 'undefined' && window.RING_PORTAL) || null;
+  function isMuted() { return !!(G.save.muted || G.portalMuted); }
+  function vibrate(ms) { try { if (navigator.vibrate && !isMuted()) navigator.vibrate(ms); } catch (e) {} }
 
   // ── 背景装饰（固定种子随机）──────────────────────────────────
   function seeded(seed) {
@@ -580,11 +582,11 @@
       ctx.arc(x, 766, 5, 0, Math.PI);
       ctx.fill();
     }
-    ctx.fillStyle = withAlpha(TH.accent, 0.62);
-    ctx.font = '700 15px NightMarket, sans-serif';
+    ctx.fillStyle = withAlpha(TH.accent, 0.72);
+    ctx.font = '800 24px NightMarket, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('· RING IT TO WIN THE PRIZE ·', 270, 800);
+    ctx.fillText('· RING IT TO WIN THE PRIZE ·', 270, 798);
   }
 
   // 目标命中区
@@ -685,26 +687,27 @@
       drawStar4(sx - pxSize * 0.46, cy - pxSize * 0.12, 2 + tw * 2, -t * 0.4, '#fff6c8', 0.3 + tw * 0.4);
     }
 
-    // TARGET 标签
+    // 目标指示：跳动的向下箭头（纯图形，不依赖小字号文字）
     if (isTarget) {
-      const ly = clamp(cy - pxSize * 0.62 - 16, 392, 760);
+      const ly = clamp(cy - pxSize * 0.6 - 34, 396, 720);
+      const bob = Math.sin(t * 3.2) * 5;
       ctx.save();
-      ctx.font = '800 13px NightMarket, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const label = 'TARGET';
-      const tw = ctx.measureText(label).width + 18;
-      ctx.fillStyle = 'rgba(34,15,44,0.8)';
-      ctx.strokeStyle = 'rgba(255,214,120,0.8)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.roundRect(sx - tw / 2, ly - 11, tw, 22, 11); ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(sx - 5, ly + 11); ctx.lineTo(sx, ly + 18); ctx.lineTo(sx + 5, ly + 11);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(34,15,44,0.8)';
-      ctx.fill();
-      ctx.fillStyle = '#ffe6a8';
-      ctx.fillText(label, sx, ly + 0.5);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (let k = 0; k < 2; k++) {
+        const yy = ly + k * 14 + bob;
+        ctx.beginPath();
+        ctx.moveTo(sx - 16, yy);
+        ctx.lineTo(sx, yy + 13);
+        ctx.lineTo(sx + 16, yy);
+        ctx.strokeStyle = 'rgba(26,10,32,0.8)';
+        ctx.lineWidth = 10;
+        ctx.stroke();
+        ctx.strokeStyle = k === 0 ? '#fff3c4' : '#ffcf66';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      }
+      drawStar4(sx + pxSize * 0.55, ly - 4, 7, t * 1.2, '#fff6c8', 0.9);
       ctx.restore();
     }
   }
@@ -845,26 +848,11 @@
         ctx.fill();
       }
       ctx.restore();
-      if (opts.label) {
-        ctx.save();
-        ctx.font = '800 11px NightMarket, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        const lx = s.x + (opts.labelDx || 0);
-        const ly = clamp(s.y + (opts.labelDy == null ? -24 : opts.labelDy), 392, 850);
-        const tw = ctx.measureText(opts.label).width + 12;
-        ctx.fillStyle = 'rgba(30,12,38,0.82)';
-        ctx.beginPath(); ctx.roundRect(lx - tw / 2, ly - 9, tw, 18, 9); ctx.fill();
-        ctx.fillStyle = opts.labelColor || '#ffe6a8';
-        ctx.fillText(opts.label, lx, ly + 0.5);
-        ctx.restore();
-      }
     };
     if (slip) {
       // LAND：落地圈（空心虚线）
       drawFoot(aim.landX, aim.landD, {
-        color: `rgba(255,210,140,${0.55 + 0.25 * pulse})`, dash: [5, 5], scale: 0.78, lw: 2.2,
-        label: 'LAND', labelDx: -34, labelDy: -16,
+        color: `rgba(255,210,140,${0.55 + 0.25 * pulse})`, dash: [5, 5], scale: 0.78, lw: 2.4,
       });
       // 滑行路径
       const kk = G.level.k;
@@ -886,9 +874,8 @@
       }
       // REST：最终静止位置（实线圈）
       drawFoot(aim.restX, aim.restD, {
-        color: `rgba(255,236,176,${0.78 + 0.22 * pulse})`, dash: null, lw: 3.6,
-        fill: `rgba(255,228,150,${0.22 + 0.12 * pulse})`, label: 'REST', labelColor: '#fff2c0',
-        labelDx: 32, labelDy: -18,
+        color: `rgba(255,242,200,${0.82 + 0.18 * pulse})`, dash: null, lw: 4.2,
+        fill: `rgba(255,228,150,${0.26 + 0.14 * pulse})`,
       });
     } else {
       drawFoot(aim.restX, aim.restD, {
@@ -1271,14 +1258,19 @@
     $('resStats').innerHTML = win
       ? `<div class="stat"><span>Prize</span><b>${item.name}</b></div>
          <div class="stat"><span>Rings used</span><b>${G.used} / ${G.throwsTotal}</b></div>
-         <div class="stat"><span>Table</span><b>${tableText}</b></div>`
+         <div class="stat col"><span>Table</span><b>${tableText}</b></div>`
       : `<div class="stat"><span>Target</span><b>${item.name}</b></div>
          <div class="stat"><span>Rings used</span><b>${G.used} / ${G.throwsTotal}</b></div>
-         <div class="stat"><span>Table</span><b>${tableText}</b></div>`;
+         <div class="stat col"><span>Table</span><b>${tableText}</b></div>`;
 
     const btnNext = $('btnNext');
     btnNext.style.display = win && G.levelId < 100 ? '' : 'none';
     $('btnAgain').textContent = win ? 'PLAY AGAIN' : 'TRY AGAIN';
+    if (portal && portal.enabled) {
+      portal.gameplayStop();
+      portal.reportProgress(clearedPercent());
+      if (win && G.levelId === 100) portal.happytime();
+    }
     showModal('modalResult');
     if (win) {
       for (let i = 0; i < stars; i++) setTimeout(() => sfx.star(), 220 + i * 200);
@@ -1299,7 +1291,6 @@
     if (!G.level) return;
     const L = G.level;
     const item = L.items[0];
-    $('hudChapter').textContent = `CH ${L.chapterId} · ${L.chapterName}`;
     $('hudLevel').textContent = L.name;
     $('hudGoal').textContent = `Target: ${item.name}`;
     $('hudRingsBig').textContent = String(G.throwsLeft);
@@ -1326,9 +1317,12 @@
     } else {
       windEl.classList.add('hidden');
     }
-    $('hintBar').textContent = G.phase === 'aim' && !G.pointer.down
-      ? (G.used === 0 ? 'Drag to aim · Release to throw' : 'Aim again · Make it stay')
-      : ' ';
+    let hint = '';
+    if (G.phase === 'aim' && !G.pointer.down) {
+      if (G.used === 0) hint = L.slip > 0 ? 'Drag to aim · Dashed lands, solid rests' : 'Drag to aim · Release to throw';
+      else hint = L.slip > 0 ? 'Aim again · Dashed lands, solid rests' : 'Aim again · Make it stay';
+    }
+    $('hintBar').textContent = hint;
   }
 
   function applyStageTheme(th) {
@@ -1338,6 +1332,36 @@
       st.style.setProperty('--accent', th.accent);
       st.style.setProperty('--accent-2', th.accent2);
     }
+  }
+
+  function portalGameplayStop() {
+    if (portal && portal.enabled) portal.gameplayStop();
+  }
+  function clearedPercent() {
+    let n = 0;
+    const best = (G.save && G.save.best) || {};
+    for (let i = 1; i <= 100; i++) if (best[i] && best[i].stars > 0) n++;
+    return n;
+  }
+  function levelContext() {
+    const L = G.level;
+    if (!L) return null;
+    return { level: L.id, chapter: L.chapterId, target: L.goal.targetId, ringsLeft: G.throwsLeft };
+  }
+  function setupPortal() {
+    if (!portal || !portal.enabled) return;
+    portal.on('mute', (m) => {
+      G.portalMuted = !!m;
+      updateSoundUI();
+    });
+    portal.on('ready', () => {
+      portal.reportProgress(clearedPercent());
+      if (G.screen === 'play' && !G.paused) {
+        portal.setContext(levelContext());
+        portal.gameplayStart();
+      }
+    });
+    portal.init().catch(() => {});
   }
 
   // 界面切换
@@ -1350,7 +1374,7 @@
   function showModal(id) { $(id).classList.add('show'); }
   function hideModal(id) { $(id).classList.remove('show'); }
   function hideAllModals() {
-    ['modalPause', 'modalResult', 'modalHelp'].forEach((id) => $(id).classList.remove('show'));
+    ['modalPause', 'modalResult', 'modalHelp', 'modalPrivacy'].forEach((id) => $(id).classList.remove('show'));
   }
 
   function prepareLevel(levelId) {
@@ -1383,9 +1407,14 @@
     G.screen = 'play';
     $('hud').classList.remove('hidden');
     prepareLevel(levelId);
+    if (portal && portal.enabled) {
+      portal.setContext(levelContext());
+      portal.gameplayStart();
+    }
   }
 
   function showHome() {
+    if (portal && portal.enabled) { portal.gameplayStop(); portal.clearContext(); }
     G.screen = 'home';
     G.paused = false;
     hideAllModals();
@@ -1416,7 +1445,24 @@
     $('homeCleared').textContent = String(cleared);
     $('homeStars').textContent = String(stars);
     $('btnContinue').textContent = `PLAY · LEVEL ${G.save.lastLevel}`;
-    $('btnSound').textContent = `SOUND: ${G.save.muted ? 'OFF' : 'ON'}`;
+    updateSoundUI();
+  }
+
+  function updateSoundUI() {
+    const label = `SOUND: ${isMuted() ? 'OFF' : 'ON'}`;
+    $('btnSound').textContent = label;
+    $('btnPauseSound').textContent = label;
+  }
+  function toggleSound() {
+    if (G.portalMuted) return; // portal muteAudio setting takes priority
+    G.save.muted = !G.save.muted;
+    persist();
+    updateSoundUI();
+    if (!G.save.muted) sfx.click();
+  }
+  function openPrivacy() {
+    sfx.click();
+    showModal('modalPrivacy');
   }
 
   function buildSelect() {
@@ -1466,7 +1512,7 @@
         btn.disabled = !unlocked;
         const starsHtml = [0, 1, 2].map((k) => `<i class="${k < b.stars ? 'on' : ''}">★</i>`).join('');
         btn.innerHTML = unlocked
-          ? `<span class="lv-no">${id}</span><span class="lv-name">${L.name}</span><span class="lv-stars">${starsHtml}</span>`
+          ? `<span class="lv-no">${id}</span><span class="lv-stars">${starsHtml}</span>`
           : `<span class="lv-no">${id}</span><span class="lock"></span>`;
         grid.appendChild(btn);
       }
@@ -1476,6 +1522,7 @@
   }
 
   function showSelect() {
+    if (portal && portal.enabled) { portal.gameplayStop(); portal.clearContext(); }
     G.screen = 'select';
     G.paused = false;
     hideAllModals();
@@ -1567,11 +1614,12 @@
     $('btnContinue').addEventListener('click', () => { sfx.click(); startLevel(G.save.lastLevel); });
     $('btnSelect').addEventListener('click', () => { sfx.click(); showSelect(); });
     $('btnHelp').addEventListener('click', () => { sfx.click(); showModal('modalHelp'); });
-    $('btnSound').addEventListener('click', () => {
-      G.save.muted = !G.save.muted; persist(); updateHome();
-      if (!G.save.muted) sfx.click();
-    });
+    $('btnSound').addEventListener('click', toggleSound);
     $('btnHelpClose').addEventListener('click', () => { sfx.click(); hideModal('modalHelp'); });
+    $('btnPrivacy').addEventListener('click', openPrivacy);
+    $('btnHelpPrivacy').addEventListener('click', openPrivacy);
+    $('btnPausePrivacy').addEventListener('click', openPrivacy);
+    $('btnPrivacyClose').addEventListener('click', () => { sfx.click(); hideModal('modalPrivacy'); });
     $('btnSelectBack').addEventListener('click', () => { sfx.click(); showHome(); });
 
     $('selectList').addEventListener('click', (e) => {
@@ -1586,16 +1634,17 @@
       sfx.click();
       G.paused = true;
       G.pointer.down = false;
+      portalGameplayStop();
       updatePauseModal();
       showModal('modalPause');
     });
-    $('btnResume').addEventListener('click', () => { sfx.click(); hideModal('modalPause'); G.paused = false; });
+    $('btnResume').addEventListener('click', () => {
+      sfx.click(); hideModal('modalPause'); G.paused = false;
+      if (portal && portal.enabled) portal.gameplayStart();
+    });
     $('btnPauseRestart').addEventListener('click', () => { sfx.click(); startLevel(G.levelId); });
     $('btnPauseSelect').addEventListener('click', () => { sfx.click(); showSelect(); });
-    $('btnPauseSound').addEventListener('click', () => {
-      G.save.muted = !G.save.muted; persist(); updatePauseModal();
-      if (!G.save.muted) sfx.click();
-    });
+    $('btnPauseSound').addEventListener('click', toggleSound);
 
     $('btnNext').addEventListener('click', () => { sfx.click(); startLevel(Math.min(100, G.levelId + 1)); });
     $('btnAgain').addEventListener('click', () => { sfx.click(); startLevel(G.levelId); });
@@ -1604,20 +1653,27 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && G.screen === 'play' && G.phase === 'aim' && !G.paused) {
         G.paused = true;
+        portalGameplayStop();
         updatePauseModal();
         showModal('modalPause');
       }
     });
+    // iOS can suspend the AudioContext after interruptions; revive it on a real gesture.
+    const reviveAudio = () => {
+      if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+    };
+    document.addEventListener('touchend', reviveAudio, { passive: true });
+    document.addEventListener('click', reviveAudio);
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (G.screen === 'play' && G.phase !== 'won' && G.phase !== 'lost' && !$('modalPause').classList.contains('show') && !$('modalResult').classList.contains('show')) {
-          G.paused = true; G.pointer.down = false; updatePauseModal(); showModal('modalPause');
+          G.paused = true; G.pointer.down = false; portalGameplayStop(); updatePauseModal(); showModal('modalPause');
         }
       }
     });
   }
   function updatePauseModal() {
-    $('btnPauseSound').textContent = `SOUND: ${G.save.muted ? 'OFF' : 'ON'}`;
+    updateSoundUI();
   }
 
   // ── 启动 ──────────────────────────────────────────────────────
@@ -1627,11 +1683,18 @@
     G.unlockAll = params.get('unlock') === 'all';
     resize();
     bindEvents();
-    showHome();
+    setupPortal();
     const startId = parseInt(params.get('level'), 10);
-    if (startId >= 1 && startId <= 100 && (G.unlockAll || startId <= G.save.unlocked)) {
+    const canStart = startId >= 1 && startId <= 100 && (G.unlockAll || startId <= G.save.unlocked);
+    if (canStart) {
       startLevel(startId);
+    } else if (portal && portal.enabled && !portal.forceMenu) {
+      // CrazyGames: land players directly in gameplay (Full requirement)
+      startLevel(clamp(G.save.lastLevel || 1, 1, 100));
+    } else {
+      showHome();
     }
+    updateSoundUI();
     requestAnimationFrame(frame);
   }
 
@@ -1639,5 +1702,5 @@
   else init();
 
   // 供测试与调试使用（不参与界面逻辑）
-  window.__RING_GAME__ = { G, LEVELS, startLevel, showHome, showSelect, computeAim, worldToScreen, proj, PHYS, itemWorldX, itemWorldD };
+  window.__RING_GAME__ = { G, LEVELS, startLevel, showHome, showSelect, computeAim, worldToScreen, proj, PHYS, itemWorldX, itemWorldD, portal };
 })();

@@ -108,7 +108,7 @@ function createGame(opts = {}) {
   sandbox.self = sandbox;
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  for (const f of ['src/levels.js', 'src/art.js', 'src/game.js']) {
+  for (const f of ['src/levels.js', 'src/art.js', 'src/portal.js', 'src/game.js']) {
     vm.runInContext(read(f), sandbox, { filename: f });
   }
   const api = sandbox.__RING_GAME__;
@@ -500,7 +500,7 @@ console.log(`✓ 100/100 levels cleared on the first ring (300 stars): ${checks}
 {
   const strip = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
   const cjk = /[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/;
-  for (const f of ['src/index.html', 'src/style.css', 'src/levels.js', 'src/art.js', 'src/game.js']) {
+  for (const f of ['src/index.html', 'src/style.css', 'src/levels.js', 'src/art.js', 'src/portal.js', 'src/game.js']) {
     const cleaned = strip(read(f));
     const m = cleaned.match(cjk);
     ok(!m, `${f}: no CJK characters in UI/code strings (found ${m && m[0]})`);

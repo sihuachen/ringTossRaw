@@ -4,7 +4,9 @@ A portrait H5 ring-toss game inspired by night-market stalls. **One prize per bo
 100 levels across 10 chapters.** Difficulty rises with every level: the prize sits farther away, starts
 moving and swaying, the table gets slippery (your ring skids after landing), and wind pushes the ring sideways.
 
-The whole game ships as a **single self-contained `index.html`** (≈178 KB, no dependencies, works offline).
+The whole game ships as a **single self-contained `index.html`** (≈185 KB, no dependencies, works offline).
+It is **CrazyGames-ready**: optional SDK adapter (`src/portal.js`), direct-to-gameplay landing, portal mute
+sync, progress/context reporting, in-game privacy notice, and cover art generated for submission.
 Rings launch from the foreground at the bottom of the screen and arc up and away to the prize, so there is plenty
 of room to aim. Each of the 10 chapters has its own full colour theme (sky, tablecloth, awning, lanterns, string
 lights, bunting, ring and HUD accent).
@@ -16,6 +18,8 @@ drawn with Canvas vector art (no emoji fonts required).
 - Workspace preview: `http://localhost:8080/index.html` (or open `index.html` directly)
 - Artifact: `index.html` (single file, offline-capable)
 - QA shortcuts: `index.html?unlock=all&level=85` unlocks all levels and jumps to a level.
+- CrazyGames local mode (uses the SDK local environment): `index.html?portal=crazygames&useLocalSdk=true`
+- CrazyGames submission assets: `submission/crazygames/` and the full checklist in `CRAZYGAMES.md`.
 
 ## How to play
 
@@ -76,6 +80,7 @@ src/
   index.html               # page template (home, HUD, level select, pause/result/help modals)
   style.css                # English UI styles and animations
   levels.js                # 100-level single-target generator, difficulty curves, prize catalog, chapter themes
+  portal.js                # CrazyGames SDK adapter (gameplay events, mute setting, progress, context)
   art.js                   # 31 Canvas vector prize icons
   game.js                  # rendering, aiming, flight + skid physics, state, HUD, save, audio
 tests/
@@ -83,6 +88,10 @@ tests/
   game.test.mjs            # full loop integration test in Node with DOM/Canvas stubs
   demo-inject.js           # local QA helper (auto-aim for screenshots; not in the build)
 scripts/fetch-fonts.mjs    # downloads ASCII font subsets (Baloo 2, Lilita One)
+scripts/make-covers.py     # generates CrazyGames covers (16:9, 2:3, 1:1) + 512 icon with ImageMagick
+submission/crazygames/     # upload zip, covers, icon
+CRAZYGAMES.md              # submission metadata, requirements mapping, QA & Full Launch steps
+THIRD_PARTY_NOTICES.md     # SIL OFL 1.1 licenses for embedded fonts
 assets/fonts/              # baloo2.woff2, lilita-one.woff2 (embedded at build time)
 ```
 
@@ -90,8 +99,10 @@ assets/fonts/              # baloo2.woff2, lilita-one.woff2 (embedded at build t
 
 ```bash
 node build.mjs                # rebuild index.html from src/
-npm test                      # level data tests + game integration tests
+npm run pack                  # refresh submission/crazygames/ring-toss-crazygames.zip
+npm test                      # level data + portal adapter + game integration tests
 node scripts/fetch-fonts.mjs  # re-download the English font subsets
+python3 scripts/make-covers.py # regenerate CrazyGames covers + icon
 python3 -m http.server 8080   # local preview
 ```
 
@@ -102,12 +113,16 @@ python3 -m http.server 8080   # local preview
   and speeds, feature gates (moving 21+, slip 41+, wind 61+, sway 81+), monotonic difficulty from Chapter 1 to 10,
   10 distinct prizes per chapter, 10 chapter colour themes, Trophy at 90 / Crown at 100, and physics reachability of every target
   (including wind shift and skid offset) so each level is clearable with one ring. Deterministic generation.
-- **Game loop** (~2030 assertions): loads the real `levels.js + art.js + game.js` with DOM/Canvas stubs and
+- **Portal adapter** (28 assertions): mocked CrazyGames SDK verifies init, loading/gameplay events, `muteAudio`
+  + settings listener, progress clamping, game context and graceful fallback on non-CrazyGames hosts.
+- **Game loop** (~2030 assertions): loads the real `levels.js + art.js + portal.js + game.js` with DOM/Canvas stubs and
   drives actual pointer events frame by frame. Automatically clears all **100 levels on the first ring
   (300/300 stars)**, and verifies star ratings (2★ / 1★), 3-miss failure, result buttons, the Level 3/11/21/31 difficulty schedule, `SLIPPED!` skid-off
   physics on a slippery level, landing vs rest positions, moving/swaying target prediction, wind, pause/resume/
   retry, level select + save restore + URL params, and English-only UI strings.
-- Browser QA (Chromium) covered the home screen, level select, aim preview with `LAND`/`REST` markers,
+- UI text is ≥ 24 px logical so it stays ≥ 11 px in CrazyGames' smallest 800×450 iframe. Browser QA covered the home
+screen, level select, gameplay HUD, aim preview, result modal, help/privacy modals, CrazyGames direct-landing mode
+and `?muteAudio=true` portal sync.
   level 100 with all modifiers, result modals, help and pause panels.
 
 ## Save data

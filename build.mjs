@@ -9,7 +9,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 const template = read('src/index.html');
 const style = read('src/style.css');
-const scripts = ['src/levels.js', 'src/art.js', 'src/game.js'].map(read).join('\n\n');
+const scripts = ['src/levels.js', 'src/art.js', 'src/portal.js', 'src/game.js'].map(read).join('\n\n');
 
 function fontFace(family, file, weight) {
   const p = path.join(root, 'assets/fonts', file);

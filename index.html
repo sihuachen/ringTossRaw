@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Night Market Ring Toss · 100-Level H5 Game</title>
+<script defer src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 <style>
 @font-face {
   font-family: 'NightMarket';
@@ -29,7 +30,7 @@ html, body {
   background: #05030e;
   font-family: NightMarket, "Segoe UI", system-ui, -apple-system, sans-serif;
   color: #fff3dc;
-  -webkit-user-select: none; user-select: none;
+  -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;
   -webkit-font-smoothing: antialiased;
 }
 body {
@@ -50,7 +51,7 @@ body {
 #game { display: block; width: 540px; height: 960px; touch-action: none; }
 .hidden { display: none !important; }
 
-/* ── Buttons ─────────────────────────────────────────── */
+/* ── Buttons (text ≥ 24px so it stays ≥ 11px in an 800×450 iframe) ── */
 .btn {
   font-family: inherit;
   font-weight: 800;
@@ -69,10 +70,10 @@ body {
 }
 .btn:active { transform: translateY(3px) scale(0.99); }
 .btn.primary {
-  height: 58px;
-  border-radius: 18px;
-  font-size: 21px;
-  letter-spacing: 1.5px;
+  height: 64px;
+  border-radius: 20px;
+  font-size: 26px;
+  letter-spacing: 1px;
   color: #3a1a12;
   background: linear-gradient(180deg, #fff0b8 0%, #ffd166 38%, #ffab33 100%);
   border: 2.5px solid #fff3cf;
@@ -80,16 +81,16 @@ body {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 .btn.primary:active { box-shadow: 0 3px 0 #b96a12, 0 8px 16px rgba(255, 160, 60, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.7); }
-.btn.primary.big { height: 74px; border-radius: 24px; font-size: 25px; letter-spacing: 1.5px; }
+.btn.primary.big { height: 82px; border-radius: 26px; font-size: 28px; letter-spacing: 1px; }
 .btn.ghost {
-  height: 54px;
+  height: 62px;
   flex: 1;
-  border-radius: 16px;
-  font-size: 16px;
+  border-radius: 18px;
+  font-size: 24px;
   font-weight: 700;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.2px;
   color: #ffe9c2;
-  background: rgba(30, 14, 52, 0.82);
+  background: rgba(30, 14, 52, 0.85);
   border: 1.5px solid rgba(255, 214, 140, 0.45);
   box-shadow: 0 5px 0 rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
@@ -99,12 +100,13 @@ body {
 .text-btn {
   font-family: inherit;
   background: none; border: 0; cursor: pointer;
-  color: rgba(255, 235, 210, 0.65);
-  font-size: 13px; padding: 6px 4px 2px; letter-spacing: 1px;
+  color: rgba(255, 235, 210, 0.75);
+  font-size: 24px; font-weight: 600; padding: 4px 4px; letter-spacing: 0.2px;
   pointer-events: auto;
   text-transform: uppercase;
 }
 .text-btn:hover { color: #ffe9c2; }
+.modal-links { display: flex; justify-content: center; gap: 26px; }
 
 /* ── Home ────────────────────────────────────────────── */
 .screen {
@@ -116,35 +118,38 @@ body {
 #scrHome {
   flex-direction: column;
   justify-content: space-between;
-  padding: 46px 26px 30px;
+  padding: 74px 24px 26px;
   text-align: center;
   pointer-events: none;
   background:
     linear-gradient(180deg, rgba(5, 3, 18, 0.94) 0%, rgba(5, 3, 18, 0.9) 30%, rgba(5, 3, 18, 0.82) 38%, rgba(5, 3, 18, 0.72) 45%, rgba(5, 3, 18, 0.2) 55%, rgba(5, 3, 18, 0.42) 72%, rgba(5, 3, 18, 0.95) 100%);
 }
-#scrHome .btn, #scrHome .sound-btn { pointer-events: auto; }
-.sound-btn {
-  position: absolute; top: 16px; right: 18px;
+#scrHome .btn, #scrHome .corner-btn { pointer-events: auto; }
+.corner-btn {
+  position: absolute; top: 12px;
   font-family: inherit;
-  font-size: 11.5px; font-weight: 700; letter-spacing: 1.2px;
+  font-size: 24px; font-weight: 700; letter-spacing: 0.4px;
   color: #ffe9c2;
-  background: rgba(22, 10, 42, 0.66);
-  border: 1.5px solid rgba(255, 214, 140, 0.4);
+  background: rgba(22, 10, 42, 0.7);
+  border: 1.5px solid rgba(255, 214, 140, 0.42);
   border-radius: 999px;
-  padding: 8px 13px;
+  padding: 6px 14px;
   cursor: pointer;
   backdrop-filter: blur(6px);
   z-index: 2;
+  text-transform: uppercase;
 }
-.home-top { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 18px; }
+.corner-btn.left { left: 12px; }
+.corner-btn.right { right: 12px; }
+.home-top { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .home-badge {
-  display: inline-flex; align-items: center; gap: 9px;
-  font-size: 12px; font-weight: 700; letter-spacing: 2.2px;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 24px; font-weight: 700; letter-spacing: 0.3px;
   color: #ffe2ae;
-  background: rgba(30, 12, 48, 0.62);
+  background: rgba(30, 12, 48, 0.66);
   border: 1.5px solid rgba(255, 209, 102, 0.55);
   border-radius: 999px;
-  padding: 8px 16px;
+  padding: 7px 14px;
   box-shadow: 0 0 22px rgba(255, 170, 70, 0.18), inset 0 0 12px rgba(255, 180, 90, 0.1);
   backdrop-filter: blur(4px);
 }
@@ -155,12 +160,12 @@ body {
 }
 .title {
   display: flex; flex-direction: column; align-items: center;
-  line-height: 1; margin: 8px 0 2px;
+  line-height: 1; margin: 10px 0 2px;
 }
 .title .t1 {
   font-family: NightMarketDisplay, NightMarket, sans-serif;
-  font-size: 30px; font-weight: 400; letter-spacing: 9px;
-  padding-left: 9px;
+  font-size: 36px; font-weight: 400; letter-spacing: 8px;
+  padding-left: 8px;
   color: #fff3da;
   text-shadow: 0 0 18px rgba(255, 190, 120, 0.55), 0 3px 0 rgba(90, 30, 40, 0.55);
 }
@@ -174,20 +179,20 @@ body {
   filter: drop-shadow(0 0 22px rgba(255, 150, 70, 0.55)) drop-shadow(0 6px 0 rgba(110, 30, 45, 0.85));
 }
 .subtitle {
-  font-size: 16px; font-weight: 600; line-height: 1.65; letter-spacing: 0.4px;
-  color: rgba(255, 238, 214, 0.9);
+  font-size: 24px; font-weight: 600; line-height: 1.45; letter-spacing: 0.2px;
+  color: rgba(255, 238, 214, 0.92);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
-  margin-top: 8px;
+  margin-top: 6px;
 }
 .home-bottom { display: flex; flex-direction: column; gap: 13px; }
-.home-row { display: flex; gap: 13px; }
-.home-row .btn.ghost { height: 56px; font-size: 16px; }
+.home-row { display: flex; gap: 12px; }
+.home-row .btn.ghost { height: 62px; font-size: 24px; }
 .home-foot {
-  font-size: 12.5px; font-weight: 600; letter-spacing: 0.8px;
-  color: rgba(255, 235, 210, 0.72);
+  font-size: 24px; font-weight: 600; letter-spacing: 0;
+  color: rgba(255, 235, 210, 0.78);
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
 }
-.home-foot b { color: #ffd166; font-size: 15px; margin: 0 1px; }
+.home-foot b { color: #ffd166; font-size: 24px; margin: 0 1px; }
 
 /* ── Level select ────────────────────────────────────── */
 #scrSelect {
@@ -199,19 +204,19 @@ body {
 }
 .select-head {
   display: flex; align-items: center; gap: 12px;
-  padding: 20px 16px 10px;
+  padding: 16px 14px 8px;
   flex-shrink: 0;
 }
 .back-btn {
-  width: 46px; height: 46px; flex-shrink: 0;
-  border-radius: 14px;
+  width: 52px; height: 52px; flex-shrink: 0;
+  border-radius: 16px;
   background: rgba(255, 255, 255, 0.07);
   border: 1.5px solid rgba(255, 214, 140, 0.35);
   cursor: pointer; position: relative;
 }
 .back-btn span {
   position: absolute; left: 50%; top: 50%;
-  width: 12px; height: 12px;
+  width: 14px; height: 14px;
   border-left: 3px solid #ffe9c2; border-bottom: 3px solid #ffe9c2;
   transform: translate(-30%, -50%) rotate(45deg);
   border-radius: 2px;
@@ -220,57 +225,56 @@ body {
 .select-titles { flex: 1; min-width: 0; }
 .select-title {
   font-family: NightMarketDisplay, NightMarket, sans-serif;
-  font-size: 30px; font-weight: 400; letter-spacing: 1.5px;
+  font-size: 34px; font-weight: 400; letter-spacing: 1px; line-height: 1.1;
   background: linear-gradient(180deg, #fff6da, #ffd166 70%, #ffab33);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 2px 8px rgba(255, 160, 60, 0.35));
 }
 .select-progress {
-  font-size: 12px; font-weight: 600; color: rgba(255, 235, 210, 0.62);
-  margin-top: 2px; letter-spacing: 0.4px;
+  font-size: 24px; font-weight: 600; color: rgba(255, 235, 210, 0.72);
+  margin-top: 2px; letter-spacing: 0; line-height: 1.2;
 }
 .select-list {
   flex: 1;
   overflow-y: auto; overflow-x: hidden;
-  padding: 6px 14px 34px;
+  padding: 6px 12px 30px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 209, 102, 0.4) transparent;
 }
-.select-list::-webkit-scrollbar { width: 5px; }
+.select-list::-webkit-scrollbar { width: 6px; }
 .select-list::-webkit-scrollbar-thumb { background: rgba(255, 209, 102, 0.38); border-radius: 3px; }
 .chapter {
-  margin-bottom: 16px;
-  padding: 12px 12px 12px;
+  margin-bottom: 14px;
+  padding: 12px;
   background: rgba(255, 255, 255, 0.035);
   border: 1.5px solid rgba(255, 214, 140, 0.16);
-  border-radius: 18px;
+  border-radius: 20px;
 }
 .chapter-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .chapter-no {
-  width: 46px; height: 46px; flex-shrink: 0;
-  border-radius: 13px;
+  width: 66px; height: 56px; flex-shrink: 0;
+  border-radius: 14px;
   display: flex; align-items: center; justify-content: center;
-  font-size: 12px; font-weight: 800; letter-spacing: 0.4px;
-  color: #3a1a12;
-  background: linear-gradient(180deg, #ffe9a8, #ffb02e);
+  font-size: 24px; font-weight: 800; letter-spacing: 0; line-height: 1;
+  color: #24102a;
   border: 1.5px solid #fff3cf;
-  box-shadow: 0 3px 0 #a85f10, 0 6px 14px rgba(255, 150, 50, 0.25);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25), 0 6px 14px rgba(255, 150, 50, 0.2);
 }
 .chapter-info { flex: 1; min-width: 0; }
-.chapter-name { font-size: 16.5px; font-weight: 800; color: #fff3dc; letter-spacing: 0.4px; }
-.chapter-tag {
-  font-size: 10.5px; font-weight: 600; color: rgba(255, 235, 210, 0.52);
-  margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.chapter-name {
+  font-size: 24px; font-weight: 800; color: #fff3dc; letter-spacing: 0; line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.chapter-stars { font-size: 11px; font-weight: 700; color: #ffd166; white-space: nowrap; }
+.chapter-tag { display: none; }
+.chapter-stars { font-size: 24px; font-weight: 700; color: #ffd166; white-space: nowrap; letter-spacing: 0; }
 .level-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .lv-btn {
   position: relative;
-  height: 74px;
-  padding: 5px 2px 4px;
+  height: 82px;
+  padding: 6px 2px 5px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 1.5px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.055);
   font-family: inherit;
@@ -280,13 +284,9 @@ body {
   overflow: hidden;
 }
 .lv-btn:active { transform: scale(0.95); }
-.lv-no { font-size: 21px; font-weight: 800; color: #fff1d6; line-height: 1; }
-.lv-name {
-  font-size: 9px; font-weight: 600; color: rgba(255, 238, 214, 0.64);
-  max-width: 96%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  letter-spacing: 0;
-}
-.lv-stars { display: flex; gap: 1px; font-size: 9px; line-height: 1; }
+.lv-no { font-size: 32px; font-weight: 800; color: #fff1d6; line-height: 1; letter-spacing: 0; }
+.lv-name { display: none; }
+.lv-stars { display: flex; gap: 2px; font-size: 20px; line-height: 1; }
 .lv-stars i { font-style: normal; color: rgba(255, 255, 255, 0.16); }
 .lv-stars i.on { color: #ffd166; text-shadow: 0 0 5px rgba(255, 200, 80, 0.85); }
 .lv-btn.done {
@@ -304,20 +304,20 @@ body {
 .lv-btn.locked:active { transform: none; }
 .lv-btn.locked .lv-no { color: rgba(255, 255, 255, 0.35); }
 .lock {
-  width: 17px; height: 13px;
+  width: 20px; height: 15px;
   background: rgba(255, 255, 255, 0.35);
-  border-radius: 3px;
+  border-radius: 4px;
   position: relative;
-  margin-top: 4px;
+  margin-top: 6px;
   display: inline-block;
 }
 .lock::before {
   content: '';
-  position: absolute; left: 2.5px; top: -8px;
-  width: 8px; height: 9px;
-  border: 2.2px solid rgba(255, 255, 255, 0.35);
+  position: absolute; left: 3px; top: -10px;
+  width: 10px; height: 11px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
   border-bottom: 0;
-  border-radius: 6px 6px 0 0;
+  border-radius: 7px 7px 0 0;
 }
 
 /* ── HUD ─────────────────────────────────────────────── */
@@ -329,114 +329,119 @@ body {
 }
 .hud-top {
   display: flex; align-items: flex-start; gap: 10px;
-  padding: 14px 14px 0;
+  padding: 12px 14px 0;
 }
 .pause-btn {
-  width: 46px; height: 46px; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center; gap: 5px;
-  border-radius: 14px;
-  background: rgba(20, 10, 40, 0.62);
+  width: 54px; height: 54px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 16px;
+  background: rgba(20, 10, 40, 0.66);
   border: 1.5px solid rgba(255, 214, 140, 0.45);
   cursor: pointer;
   pointer-events: auto;
   backdrop-filter: blur(6px);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
 }
-.pause-btn i { display: block; width: 5px; height: 18px; border-radius: 2px; background: #ffe9c2; }
+.pause-btn i { display: block; width: 6px; height: 22px; border-radius: 2px; background: #ffe9c2; }
 .pause-btn:active { transform: scale(0.94); }
-.hud-title { flex: 1; min-width: 0; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85); padding-top: 1px; }
-.hud-lvl { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
-#hudChapter { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: rgba(255, 238, 214, 0.7); text-transform: uppercase; }
-#hudLevel {
-  font-size: 19px; font-weight: 800; color: #ffe8b8; letter-spacing: 0.2px;
-  text-shadow: 0 0 12px rgba(255, 180, 80, 0.45), 0 2px 6px rgba(0, 0, 0, 0.8);
+.hud-title { flex: 1; min-width: 0; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9); }
+.hud-level {
+  font-size: 26px; font-weight: 800; color: #ffe8b8; letter-spacing: 0;
+  line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-shadow: 0 0 12px rgba(255, 180, 80, 0.45), 0 2px 6px rgba(0, 0, 0, 0.85);
 }
 .hud-goal {
-  margin-top: 4px;
-  font-size: 13px; font-weight: 700; letter-spacing: 0.3px;
+  margin-top: 5px;
+  font-size: 24px; font-weight: 700; letter-spacing: 0;
   color: #fff1d8;
   display: inline-block;
-  background: rgba(20, 10, 40, 0.55);
+  background: rgba(20, 10, 40, 0.66);
   border: 1.5px solid var(--accent, rgba(255, 214, 140, 0.45));
   border-radius: 999px;
-  padding: 3px 11px;
+  padding: 3px 12px;
   backdrop-filter: blur(4px);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
 }
 .hud-scorebox {
   flex-shrink: 0;
-  min-width: 84px;
-  text-align: right;
-  padding: 5px 11px 5px;
-  background: rgba(20, 10, 40, 0.55);
+  min-width: 90px;
+  text-align: center;
+  padding: 4px 10px 5px;
+  background: rgba(20, 10, 40, 0.66);
   border: 1.5px solid var(--accent, rgba(255, 214, 140, 0.45));
-  border-radius: 15px;
+  border-radius: 17px;
   backdrop-filter: blur(6px);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
 }
 #hudRingsBig {
-  font-size: 30px; font-weight: 800; line-height: 1.05;
+  font-size: 42px; font-weight: 800; line-height: 1;
   color: var(--accent, #ffe38a);
   text-shadow: 0 0 14px rgba(255, 190, 80, 0.45), 0 2px 0 rgba(60, 25, 10, 0.6);
   font-variant-numeric: tabular-nums;
 }
 .hud-scorebox .lbl {
-  font-size: 9px; font-weight: 700; letter-spacing: 2.5px; padding-left: 2px;
-  color: rgba(255, 235, 210, 0.6);
+  font-size: 24px; font-weight: 700; letter-spacing: 0; line-height: 1.15;
+  color: rgba(255, 235, 210, 0.72);
   margin-top: 1px;
 }
 .hud-row {
   display: flex; align-items: center; gap: 7px;
-  padding: 9px 16px 0;
+  padding: 9px 14px 0;
   flex-wrap: wrap;
 }
 .hud-rings {
-  display: flex; align-items: center; gap: 4px;
-  padding: 5px 8px;
-  background: rgba(20, 10, 40, 0.5);
+  display: flex; align-items: center; gap: 5px;
+  padding: 6px 9px;
+  background: rgba(20, 10, 40, 0.58);
   border-radius: 999px;
-  border: 1px solid rgba(255, 214, 140, 0.22);
+  border: 1px solid rgba(255, 214, 140, 0.24);
 }
 .ring-dot {
   display: block;
-  width: 13px; height: 13px;
+  width: 17px; height: 17px;
   border-radius: 50%;
-  border: 3px solid var(--accent, #ffcf66);
+  border: 4px solid var(--accent, #ffcf66);
   box-shadow: 0 0 6px rgba(255, 190, 80, 0.45), inset 0 0 3px rgba(255, 190, 80, 0.35);
   transition: all 0.18s ease;
 }
 .ring-dot.used { border-color: rgba(255, 255, 255, 0.16); box-shadow: none; transform: scale(0.78); }
-.hud-tags { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.hud-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .tag {
   display: inline-flex; align-items: center;
-  padding: 4px 9px;
+  padding: 3px 9px;
   border-radius: 999px;
-  font-size: 10px; font-weight: 800; letter-spacing: 0.6px;
+  font-size: 24px; font-weight: 800; letter-spacing: 0; line-height: 1.2;
   backdrop-filter: blur(4px);
   white-space: nowrap;
 }
-.tag.move { background: rgba(94, 234, 212, 0.14); border: 1px solid rgba(94, 234, 212, 0.42); color: #a6fff2; }
-.tag.slip { background: rgba(255, 143, 184, 0.16); border: 1px solid rgba(255, 143, 184, 0.45); color: #ffc2da; }
-.tag.sway { background: rgba(183, 156, 255, 0.16); border: 1px solid rgba(183, 156, 255, 0.45); color: #d8cbff; }
+.tag.move { background: rgba(94, 234, 212, 0.16); border: 1px solid rgba(94, 234, 212, 0.45); color: #a6fff2; }
+.tag.slip { background: rgba(255, 143, 184, 0.18); border: 1px solid rgba(255, 143, 184, 0.48); color: #ffc2da; }
+.tag.sway { background: rgba(183, 156, 255, 0.18); border: 1px solid rgba(183, 156, 255, 0.48); color: #d8cbff; }
 .hud-wind {
   display: inline-flex; align-items: center; gap: 4px;
-  padding: 4px 10px;
+  padding: 3px 10px;
   border-radius: 999px;
-  font-size: 10.5px; font-weight: 800; letter-spacing: 0.4px;
-  background: rgba(94, 234, 212, 0.14);
-  border: 1px solid rgba(94, 234, 212, 0.42);
+  font-size: 24px; font-weight: 800; letter-spacing: 0; line-height: 1.2;
+  background: rgba(94, 234, 212, 0.16);
+  border: 1px solid rgba(94, 234, 212, 0.45);
   color: #a6fff2;
   backdrop-filter: blur(4px);
   white-space: nowrap;
   margin-left: auto;
 }
-.hud-wind span { letter-spacing: -2px; font-size: 16px; line-height: 1; }
+.hud-wind span { letter-spacing: -3px; font-size: 24px; line-height: 1; }
 .hint-bar {
   position: absolute; left: 0; right: 0; bottom: 10px;
   z-index: 21;
   text-align: center;
-  font-size: 13px; font-weight: 700; letter-spacing: 1px;
-  color: rgba(255, 238, 210, 0.82);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+  font-size: 24px; font-weight: 700; letter-spacing: 0;
+  color: rgba(255, 238, 210, 0.9);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
   pointer-events: none;
   white-space: nowrap;
 }
@@ -446,16 +451,18 @@ body {
   position: absolute; inset: 0;
   z-index: 40;
   display: flex; align-items: center; justify-content: center;
-  padding: 24px;
-  background: rgba(5, 3, 16, 0.72);
+  padding: 20px;
+  background: rgba(5, 3, 16, 0.74);
   backdrop-filter: blur(7px);
   opacity: 0; visibility: hidden;
   transition: opacity 0.22s ease, visibility 0.22s;
 }
 .modal.show { opacity: 1; visibility: visible; }
 .card {
-  width: 100%; max-width: 448px;
-  padding: 24px 22px 22px;
+  width: 100%; max-width: 456px;
+  max-height: 924px;
+  overflow-y: auto;
+  padding: 20px 20px 18px;
   text-align: center;
   border-radius: 26px;
   background:
@@ -464,22 +471,26 @@ body {
   border: 2px solid var(--accent, rgba(255, 214, 140, 0.55));
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   animation: cardIn 0.28s cubic-bezier(0.2, 1.2, 0.4, 1);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 209, 102, 0.45) transparent;
 }
+.card::-webkit-scrollbar { width: 6px; }
+.card::-webkit-scrollbar-thumb { background: rgba(255, 209, 102, 0.45); border-radius: 3px; }
 .modal-title {
   font-family: NightMarketDisplay, NightMarket, sans-serif;
-  font-size: 34px; font-weight: 400; letter-spacing: 1.5px;
+  font-size: 40px; font-weight: 400; letter-spacing: 1px; line-height: 1.1;
   background: linear-gradient(180deg, #fff6da, #ffd166 72%, #ffab33);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 2px 8px rgba(255, 160, 60, 0.4));
 }
 .modal-sub {
-  font-size: 13px; font-weight: 600; color: rgba(255, 235, 210, 0.68);
-  margin: 7px 0 18px; letter-spacing: 0.3px; line-height: 1.55;
+  font-size: 24px; font-weight: 600; color: rgba(255, 235, 210, 0.78);
+  margin: 6px 0 12px; letter-spacing: 0; line-height: 1.35;
 }
 .res-title {
   font-family: NightMarketDisplay, NightMarket, sans-serif;
-  font-size: 38px; font-weight: 400; letter-spacing: 1.2px;
-  line-height: 1.15;
+  font-size: 44px; font-weight: 400; letter-spacing: 1px;
+  line-height: 1.12;
 }
 .res-title.win {
   background: linear-gradient(180deg, #fffbe8 0%, #ffe38a 40%, #ffb347 78%, #ff8c4a 100%);
@@ -493,10 +504,10 @@ body {
 .res-stars {
   display: flex; justify-content: center; align-items: center; gap: 6px;
   min-height: 62px;
-  margin: 4px 0 2px;
+  margin: 4px 0 0;
 }
 .res-star {
-  font-size: 54px; line-height: 1;
+  font-size: 56px; line-height: 1;
   color: rgba(255, 255, 255, 0.13);
   opacity: 0.5;
   display: inline-block;
@@ -509,49 +520,55 @@ body {
   animation: starPop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
 .res-sub {
-  font-size: 14px; font-weight: 600; line-height: 1.55; letter-spacing: 0.2px;
-  color: rgba(255, 240, 220, 0.88);
-  margin: 6px 0 13px;
+  font-size: 24px; font-weight: 600; line-height: 1.4; letter-spacing: 0;
+  color: rgba(255, 240, 220, 0.9);
+  margin: 6px 0 12px;
 }
 .res-stats {
   display: flex; flex-direction: column; gap: 8px;
   background: rgba(0, 0, 0, 0.22);
   border: 1px solid rgba(255, 214, 140, 0.16);
   border-radius: 16px;
-  padding: 12px 16px;
-  margin-bottom: 10px;
+  padding: 11px 14px;
+  margin-bottom: 8px;
 }
 .stat {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  font-size: 13px;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  font-size: 24px; line-height: 1.3;
 }
-.stat span { color: rgba(255, 235, 210, 0.65); letter-spacing: 0.3px; }
-.stat b { color: #fff3dc; font-size: 14.5px; font-weight: 700; text-align: right; }
+.stat span { color: rgba(255, 235, 210, 0.7); letter-spacing: 0; flex-shrink: 0; }
+.stat b { color: #fff3dc; font-size: 24px; font-weight: 800; text-align: right; }
+.stat.col { flex-direction: column; align-items: flex-start; gap: 1px; }
+.stat.col b { text-align: left; font-weight: 700; line-height: 1.3; }
 .res-rule {
-  font-size: 11px; font-weight: 600; letter-spacing: 0.4px;
-  color: rgba(255, 235, 210, 0.5);
-  margin-bottom: 14px;
+  font-size: 24px; font-weight: 600; letter-spacing: 0; line-height: 1.35;
+  color: rgba(255, 235, 210, 0.66);
+  margin-bottom: 12px;
 }
-.help-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 18px; text-align: left; }
+.help-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; text-align: left; overflow-y: auto; max-height: 650px; padding-right: 2px; }
 .rule {
   display: flex; gap: 11px;
   background: rgba(255, 255, 255, 0.045);
   border: 1px solid rgba(255, 214, 140, 0.14);
   border-radius: 14px;
-  padding: 10px 12px;
+  padding: 8px 10px;
 }
 .rule-no {
-  width: 26px; height: 26px; flex-shrink: 0;
-  border-radius: 9px;
+  width: 34px; height: 34px; flex-shrink: 0;
+  border-radius: 10px;
   display: flex; align-items: center; justify-content: center;
-  font-size: 13px; font-weight: 800; color: #3a1a12;
+  font-size: 24px; font-weight: 800; color: #3a1a12; line-height: 1;
   background: linear-gradient(180deg, #ffe9a8, #ffb02e);
 }
-.rule-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.rule-body b { font-size: 13px; color: #fff1d6; letter-spacing: 0.5px; }
-.rule-body span { font-size: 11.5px; font-weight: 600; line-height: 1.55; color: rgba(255, 238, 216, 0.76); }
+.rule-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rule-body b { font-size: 24px; color: #fff1d6; letter-spacing: 0; line-height: 1.1; }
+.rule-body span { font-size: 24px; font-weight: 600; line-height: 1.3; color: rgba(255, 238, 216, 0.82); }
 .rules-tip { background: rgba(94, 234, 212, 0.07); border-color: rgba(94, 234, 212, 0.24); }
 .rules-tip .rule-no { background: linear-gradient(180deg, #b9fff4, #5eead4); }
+.privacy-text { text-align: left; margin-bottom: 16px; }
+.privacy-text p { font-size: 24px; font-weight: 600; line-height: 1.4; color: rgba(255, 240, 220, 0.86); margin-bottom: 12px; }
+.privacy-text p:last-child { margin-bottom: 0; }
+.privacy-text b { color: #fff3c4; }
 
 @keyframes cardIn {
   from { opacity: 0; transform: translateY(18px) scale(0.96); }
@@ -576,7 +593,8 @@ body {
 
     <!-- Home -->
     <section id="scrHome" class="screen show">
-      <button id="btnSound" class="sound-btn" type="button">SOUND: ON</button>
+      <button id="btnPrivacy" class="corner-btn left" type="button">PRIVACY</button>
+      <button id="btnSound" class="corner-btn right" type="button">SOUND: ON</button>
       <div class="home-top">
         <div class="home-badge"><i></i>NIGHT MARKET · 100 LEVELS<i></i></div>
         <h1 class="title"><span class="t1">NIGHT MARKET</span><span class="t2">RING TOSS</span></h1>
@@ -609,7 +627,7 @@ body {
       <div class="hud-top">
         <button id="btnPause" class="pause-btn" type="button" aria-label="Pause"><i></i><i></i></button>
         <div class="hud-title">
-          <div class="hud-lvl"><span id="hudChapter">CH 1 · Night Market Basics</span><b id="hudLevel">First Throw</b></div>
+          <div id="hudLevel" class="hud-level">First Throw</div>
           <div id="hudGoal" class="hud-goal">Target: Strawberry</div>
         </div>
         <div class="hud-scorebox">
@@ -636,7 +654,10 @@ body {
             <button id="btnPauseRestart" class="btn ghost" type="button">RETRY LEVEL</button>
             <button id="btnPauseSelect" class="btn ghost" type="button">LEVEL SELECT</button>
           </div>
-          <button id="btnPauseSound" class="text-btn" type="button">SOUND: ON</button>
+          <div class="modal-links">
+            <button id="btnPauseSound" class="text-btn" type="button">SOUND: ON</button>
+            <button id="btnPausePrivacy" class="text-btn" type="button">PRIVACY</button>
+          </div>
         </div>
       </div>
     </div>
@@ -648,7 +669,7 @@ body {
         <div id="resStars" class="res-stars"></div>
         <div id="resSub" class="res-sub"></div>
         <div id="resStats" class="res-stats"></div>
-        <div class="res-rule">1 ring = ★★★ · 2 rings = ★★ · 3 rings = ★</div>
+        <div class="res-rule">1 ring ★★★ · 2 rings ★★ · 3 rings ★</div>
         <div class="btn-col">
           <button id="btnNext" class="btn primary" type="button">NEXT LEVEL →</button>
           <div class="btn-row">
@@ -667,27 +688,40 @@ body {
         <div class="help-list">
           <div class="rule">
             <div class="rule-no">1</div>
-            <div class="rule-body"><b>DRAG TO AIM</b><span>Press and drag anywhere on the screen. Drag farther to throw farther; lean left or right to steer the ring.</span></div>
+            <div class="rule-body"><b>DRAG TO AIM</b><span>Drag anywhere to aim. Farther = stronger; left or right steers. Release to throw.</span></div>
           </div>
           <div class="rule">
             <div class="rule-no">2</div>
-            <div class="rule-body"><b>ONE PRIZE PER BOOTH</b><span>Each booth has a single glowing TARGET. The dotted arc shows the flight and the golden ring shows where your ring comes to rest. Land it inside the target's dashed zone.</span></div>
+            <div class="rule-body"><b>ONE PRIZE</b><span>Land the ring on the glowing prize and keep it inside the dashed zone.</span></div>
           </div>
           <div class="rule">
             <div class="rule-no">3</div>
-            <div class="rule-body"><b>SLIPPERY TABLES</b><span>From Chapter 2 the table gets slick. Your ring skids after landing: watch the LAND ring (where it touches down) and the bright REST ring (where it stops). Let it slide onto the prize — or slide right off!</span></div>
+            <div class="rule-body"><b>SLIPPERY TABLES</b><span>Level 11+: the table skids. Dashed ring = landing · solid bright ring = where it rests.</span></div>
           </div>
           <div class="rule">
             <div class="rule-no">4</div>
-            <div class="rule-body"><b>RISING DIFFICULTY</b><span>From Level 3 every prize moves; tables start to skid at Level 11, depth sway joins at Level 21 and wind picks up at Level 31. Prizes get farther every level. Lead your shots and stay calm.</span></div>
-          </div>
-          <div class="rule rules-tip">
-            <div class="rule-no">!</div>
-            <div class="rule-body"><b>STARS</b><span>You get three rings per level. Clear it with your first ring for 3 stars, your second for 2 stars, or your last ring for 1 star. 100 levels, 300 stars — good luck!</span></div>
+            <div class="rule-body"><b>RISING DIFFICULTY</b><span>Level 3+ moving · 21+ sway · 31+ wind. Three rings: 1 ring ★★★ · 2 ★★ · 3 ★.</span></div>
           </div>
         </div>
         <div class="btn-col">
           <button id="btnHelpClose" class="btn primary" type="button">GOT IT — LET'S TOSS</button>
+          <button id="btnHelpPrivacy" class="text-btn" type="button">PRIVACY</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Privacy -->
+    <div id="modalPrivacy" class="modal">
+      <div class="card">
+        <div class="modal-title">PRIVACY</div>
+        <div class="privacy-text">
+          <p><b>Night Market Ring Toss</b> has no accounts and does not collect personal information.</p>
+          <p>Level progress and sound preference stay on your device using local storage only.</p>
+          <p>When played on a game portal, the portal may provide its own SDK, ads and analytics under its own privacy policy.</p>
+          <p>Fonts: Baloo 2 and Lilita One, licensed under the SIL Open Font License 1.1.</p>
+        </div>
+        <div class="btn-col">
+          <button id="btnPrivacyClose" class="btn primary" type="button">CLOSE</button>
         </div>
       </div>
     </div>
@@ -1815,6 +1849,135 @@ body {
 })(typeof window !== 'undefined' ? window : null);
 
 
+/* CrazyGames portal adapter.
+ * - Only activates on *.crazygames.com or with ?portal=crazygames (for local testing).
+ * - Initialises the CrazyGames HTML5 SDK v3 when available, forwards gameplay events,
+ *   respects the portal muteAudio setting and reports progress / game context.
+ * - Fails silently and safely when the SDK is unavailable (plain web hosting, itch.io, offline). */
+(function () {
+  'use strict';
+  const LOC = (typeof location !== 'undefined' && location) || {};
+  const params = new URLSearchParams(LOC.search || '');
+  const host = LOC.hostname || '';
+  const onCrazyDomain = /(^|\.)crazygames\.com$/i.test(host);
+  const enabled = onCrazyDomain || params.get('portal') === 'crazygames';
+  const forceMenu = params.get('menu') === '1';
+
+  let sdk = null;
+  let ready = false;
+  let initPromise = null;
+  let wantPlaying = false;
+  let loadingStopped = false;
+  let muted = false;
+  let offline = false;
+  const handlers = { mute: [], ready: [] };
+
+  function on(event, fn) {
+    if (handlers[event] && typeof fn === 'function') handlers[event].push(fn);
+  }
+  function emit(event, value) {
+    (handlers[event] || []).forEach((fn) => { try { fn(value); } catch (e) {} });
+  }
+  function hasSdk() {
+    return typeof window !== 'undefined' && window.CrazyGames && window.CrazyGames.SDK;
+  }
+  function wait(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
+
+  function applySettings(settings) {
+    if (settings && typeof settings.muteAudio === 'boolean' && settings.muteAudio !== muted) {
+      muted = settings.muteAudio;
+      emit('mute', muted);
+    }
+  }
+  function settingsChanged(settings) { applySettings(settings); }
+
+  function startSdkGameplay() {
+    if (!ready) return;
+    try {
+      if (!loadingStopped) {
+        loadingStopped = true;
+        sdk.game.loadingStop();
+      }
+      sdk.game.gameplayStart();
+    } catch (e) {}
+  }
+
+  async function init() {
+    if (!enabled) return false;
+    if (initPromise) return initPromise;
+    initPromise = (async () => {
+      // The SDK script is loaded with defer; wait briefly for it if needed.
+      for (let i = 0; i < 60 && !hasSdk(); i++) await wait(100);
+      if (!hasSdk()) return false;
+      sdk = window.CrazyGames.SDK;
+      try {
+        await sdk.init();
+      } catch (e) {
+        return false;
+      }
+      try {
+        if (sdk.environment === 'disabled') return false;
+        ready = true;
+        try {
+          offline = !!(sdk.game && sdk.game.isOfflineMode);
+        } catch (e) {}
+        try { sdk.game.loadingStart(); } catch (e) {}
+        try { applySettings(sdk.game.settings); } catch (e) {}
+        try { sdk.game.addSettingsChangeListener(settingsChanged); } catch (e) {}
+        if (wantPlaying) startSdkGameplay();
+        emit('ready', true);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    })();
+    return initPromise;
+  }
+
+  function gameplayStart() {
+    wantPlaying = true;
+    startSdkGameplay();
+  }
+  function gameplayStop() {
+    wantPlaying = false;
+    if (!ready) return;
+    try { sdk.game.gameplayStop(); } catch (e) {}
+  }
+  function happytime() {
+    if (ready) { try { sdk.game.happytime(); } catch (e) {} }
+  }
+  function reportProgress(pct) {
+    if (!ready) return;
+    try {
+      sdk.game.reportGameCompletedPercentage(Math.max(0, Math.min(100, Math.round(pct))));
+    } catch (e) {}
+  }
+  function setContext(context) {
+    if (ready) { try { sdk.game.setGameContext(context); } catch (e) {} }
+  }
+  function clearContext() {
+    if (ready) { try { sdk.game.clearGameContext(); } catch (e) {} }
+  }
+
+  window.RING_PORTAL = {
+    enabled,
+    onCrazyDomain,
+    forceMenu,
+    get ready() { return ready; },
+    get muted() { return muted; },
+    get offline() { return offline; },
+    init,
+    on,
+    gameplayStart,
+    gameplayStop,
+    happytime,
+    reportProgress,
+    setContext,
+    clearContext,
+  };
+})();
+
+
 /* Night Market Ring Toss — engine, rendering and interaction */
 (function () {
   'use strict';
@@ -1913,7 +2076,7 @@ body {
     pointer: { down: false, sx: 0, sy: 0, x: 0, y: 0 },
     particles: [], floaters: [],
     time: 0, runTime: 0, shake: 0, paused: false,
-    save: defaultSave(), unlockAll: false,
+    save: defaultSave(), unlockAll: false, portalMuted: false,
     result: null,
   };
 
@@ -1936,7 +2099,7 @@ body {
   // ── 音效 ──────────────────────────────────────────────────────
   let actx = null;
   function ensureAudio() {
-    if (G.save.muted) return null;
+    if (isMuted()) return null;
     try {
       if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === 'suspended') actx.resume();
@@ -1970,7 +2133,9 @@ body {
     click() { tone(720, 0.06, 'square', 0.04); },
     star() { tone(1320, 0.2, 'sine', 0.07); },
   };
-  function vibrate(ms) { try { if (navigator.vibrate && !G.save.muted) navigator.vibrate(ms); } catch (e) {} }
+  const portal = (typeof window !== 'undefined' && window.RING_PORTAL) || null;
+  function isMuted() { return !!(G.save.muted || G.portalMuted); }
+  function vibrate(ms) { try { if (navigator.vibrate && !isMuted()) navigator.vibrate(ms); } catch (e) {} }
 
   // ── 背景装饰（固定种子随机）──────────────────────────────────
   function seeded(seed) {
@@ -2397,11 +2562,11 @@ body {
       ctx.arc(x, 766, 5, 0, Math.PI);
       ctx.fill();
     }
-    ctx.fillStyle = withAlpha(TH.accent, 0.62);
-    ctx.font = '700 15px NightMarket, sans-serif';
+    ctx.fillStyle = withAlpha(TH.accent, 0.72);
+    ctx.font = '800 24px NightMarket, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('· RING IT TO WIN THE PRIZE ·', 270, 800);
+    ctx.fillText('· RING IT TO WIN THE PRIZE ·', 270, 798);
   }
 
   // 目标命中区
@@ -2502,26 +2667,27 @@ body {
       drawStar4(sx - pxSize * 0.46, cy - pxSize * 0.12, 2 + tw * 2, -t * 0.4, '#fff6c8', 0.3 + tw * 0.4);
     }
 
-    // TARGET 标签
+    // 目标指示：跳动的向下箭头（纯图形，不依赖小字号文字）
     if (isTarget) {
-      const ly = clamp(cy - pxSize * 0.62 - 16, 392, 760);
+      const ly = clamp(cy - pxSize * 0.6 - 34, 396, 720);
+      const bob = Math.sin(t * 3.2) * 5;
       ctx.save();
-      ctx.font = '800 13px NightMarket, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const label = 'TARGET';
-      const tw = ctx.measureText(label).width + 18;
-      ctx.fillStyle = 'rgba(34,15,44,0.8)';
-      ctx.strokeStyle = 'rgba(255,214,120,0.8)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.roundRect(sx - tw / 2, ly - 11, tw, 22, 11); ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(sx - 5, ly + 11); ctx.lineTo(sx, ly + 18); ctx.lineTo(sx + 5, ly + 11);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(34,15,44,0.8)';
-      ctx.fill();
-      ctx.fillStyle = '#ffe6a8';
-      ctx.fillText(label, sx, ly + 0.5);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (let k = 0; k < 2; k++) {
+        const yy = ly + k * 14 + bob;
+        ctx.beginPath();
+        ctx.moveTo(sx - 16, yy);
+        ctx.lineTo(sx, yy + 13);
+        ctx.lineTo(sx + 16, yy);
+        ctx.strokeStyle = 'rgba(26,10,32,0.8)';
+        ctx.lineWidth = 10;
+        ctx.stroke();
+        ctx.strokeStyle = k === 0 ? '#fff3c4' : '#ffcf66';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      }
+      drawStar4(sx + pxSize * 0.55, ly - 4, 7, t * 1.2, '#fff6c8', 0.9);
       ctx.restore();
     }
   }
@@ -2662,26 +2828,11 @@ body {
         ctx.fill();
       }
       ctx.restore();
-      if (opts.label) {
-        ctx.save();
-        ctx.font = '800 11px NightMarket, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        const lx = s.x + (opts.labelDx || 0);
-        const ly = clamp(s.y + (opts.labelDy == null ? -24 : opts.labelDy), 392, 850);
-        const tw = ctx.measureText(opts.label).width + 12;
-        ctx.fillStyle = 'rgba(30,12,38,0.82)';
-        ctx.beginPath(); ctx.roundRect(lx - tw / 2, ly - 9, tw, 18, 9); ctx.fill();
-        ctx.fillStyle = opts.labelColor || '#ffe6a8';
-        ctx.fillText(opts.label, lx, ly + 0.5);
-        ctx.restore();
-      }
     };
     if (slip) {
       // LAND：落地圈（空心虚线）
       drawFoot(aim.landX, aim.landD, {
-        color: `rgba(255,210,140,${0.55 + 0.25 * pulse})`, dash: [5, 5], scale: 0.78, lw: 2.2,
-        label: 'LAND', labelDx: -34, labelDy: -16,
+        color: `rgba(255,210,140,${0.55 + 0.25 * pulse})`, dash: [5, 5], scale: 0.78, lw: 2.4,
       });
       // 滑行路径
       const kk = G.level.k;
@@ -2703,9 +2854,8 @@ body {
       }
       // REST：最终静止位置（实线圈）
       drawFoot(aim.restX, aim.restD, {
-        color: `rgba(255,236,176,${0.78 + 0.22 * pulse})`, dash: null, lw: 3.6,
-        fill: `rgba(255,228,150,${0.22 + 0.12 * pulse})`, label: 'REST', labelColor: '#fff2c0',
-        labelDx: 32, labelDy: -18,
+        color: `rgba(255,242,200,${0.82 + 0.18 * pulse})`, dash: null, lw: 4.2,
+        fill: `rgba(255,228,150,${0.26 + 0.14 * pulse})`,
       });
     } else {
       drawFoot(aim.restX, aim.restD, {
@@ -3088,14 +3238,19 @@ body {
     $('resStats').innerHTML = win
       ? `<div class="stat"><span>Prize</span><b>${item.name}</b></div>
          <div class="stat"><span>Rings used</span><b>${G.used} / ${G.throwsTotal}</b></div>
-         <div class="stat"><span>Table</span><b>${tableText}</b></div>`
+         <div class="stat col"><span>Table</span><b>${tableText}</b></div>`
       : `<div class="stat"><span>Target</span><b>${item.name}</b></div>
          <div class="stat"><span>Rings used</span><b>${G.used} / ${G.throwsTotal}</b></div>
-         <div class="stat"><span>Table</span><b>${tableText}</b></div>`;
+         <div class="stat col"><span>Table</span><b>${tableText}</b></div>`;
 
     const btnNext = $('btnNext');
     btnNext.style.display = win && G.levelId < 100 ? '' : 'none';
     $('btnAgain').textContent = win ? 'PLAY AGAIN' : 'TRY AGAIN';
+    if (portal && portal.enabled) {
+      portal.gameplayStop();
+      portal.reportProgress(clearedPercent());
+      if (win && G.levelId === 100) portal.happytime();
+    }
     showModal('modalResult');
     if (win) {
       for (let i = 0; i < stars; i++) setTimeout(() => sfx.star(), 220 + i * 200);
@@ -3116,7 +3271,6 @@ body {
     if (!G.level) return;
     const L = G.level;
     const item = L.items[0];
-    $('hudChapter').textContent = `CH ${L.chapterId} · ${L.chapterName}`;
     $('hudLevel').textContent = L.name;
     $('hudGoal').textContent = `Target: ${item.name}`;
     $('hudRingsBig').textContent = String(G.throwsLeft);
@@ -3143,9 +3297,12 @@ body {
     } else {
       windEl.classList.add('hidden');
     }
-    $('hintBar').textContent = G.phase === 'aim' && !G.pointer.down
-      ? (G.used === 0 ? 'Drag to aim · Release to throw' : 'Aim again · Make it stay')
-      : ' ';
+    let hint = '';
+    if (G.phase === 'aim' && !G.pointer.down) {
+      if (G.used === 0) hint = L.slip > 0 ? 'Drag to aim · Dashed lands, solid rests' : 'Drag to aim · Release to throw';
+      else hint = L.slip > 0 ? 'Aim again · Dashed lands, solid rests' : 'Aim again · Make it stay';
+    }
+    $('hintBar').textContent = hint;
   }
 
   function applyStageTheme(th) {
@@ -3155,6 +3312,36 @@ body {
       st.style.setProperty('--accent', th.accent);
       st.style.setProperty('--accent-2', th.accent2);
     }
+  }
+
+  function portalGameplayStop() {
+    if (portal && portal.enabled) portal.gameplayStop();
+  }
+  function clearedPercent() {
+    let n = 0;
+    const best = (G.save && G.save.best) || {};
+    for (let i = 1; i <= 100; i++) if (best[i] && best[i].stars > 0) n++;
+    return n;
+  }
+  function levelContext() {
+    const L = G.level;
+    if (!L) return null;
+    return { level: L.id, chapter: L.chapterId, target: L.goal.targetId, ringsLeft: G.throwsLeft };
+  }
+  function setupPortal() {
+    if (!portal || !portal.enabled) return;
+    portal.on('mute', (m) => {
+      G.portalMuted = !!m;
+      updateSoundUI();
+    });
+    portal.on('ready', () => {
+      portal.reportProgress(clearedPercent());
+      if (G.screen === 'play' && !G.paused) {
+        portal.setContext(levelContext());
+        portal.gameplayStart();
+      }
+    });
+    portal.init().catch(() => {});
   }
 
   // 界面切换
@@ -3167,7 +3354,7 @@ body {
   function showModal(id) { $(id).classList.add('show'); }
   function hideModal(id) { $(id).classList.remove('show'); }
   function hideAllModals() {
-    ['modalPause', 'modalResult', 'modalHelp'].forEach((id) => $(id).classList.remove('show'));
+    ['modalPause', 'modalResult', 'modalHelp', 'modalPrivacy'].forEach((id) => $(id).classList.remove('show'));
   }
 
   function prepareLevel(levelId) {
@@ -3200,9 +3387,14 @@ body {
     G.screen = 'play';
     $('hud').classList.remove('hidden');
     prepareLevel(levelId);
+    if (portal && portal.enabled) {
+      portal.setContext(levelContext());
+      portal.gameplayStart();
+    }
   }
 
   function showHome() {
+    if (portal && portal.enabled) { portal.gameplayStop(); portal.clearContext(); }
     G.screen = 'home';
     G.paused = false;
     hideAllModals();
@@ -3233,7 +3425,24 @@ body {
     $('homeCleared').textContent = String(cleared);
     $('homeStars').textContent = String(stars);
     $('btnContinue').textContent = `PLAY · LEVEL ${G.save.lastLevel}`;
-    $('btnSound').textContent = `SOUND: ${G.save.muted ? 'OFF' : 'ON'}`;
+    updateSoundUI();
+  }
+
+  function updateSoundUI() {
+    const label = `SOUND: ${isMuted() ? 'OFF' : 'ON'}`;
+    $('btnSound').textContent = label;
+    $('btnPauseSound').textContent = label;
+  }
+  function toggleSound() {
+    if (G.portalMuted) return; // portal muteAudio setting takes priority
+    G.save.muted = !G.save.muted;
+    persist();
+    updateSoundUI();
+    if (!G.save.muted) sfx.click();
+  }
+  function openPrivacy() {
+    sfx.click();
+    showModal('modalPrivacy');
   }
 
   function buildSelect() {
@@ -3283,7 +3492,7 @@ body {
         btn.disabled = !unlocked;
         const starsHtml = [0, 1, 2].map((k) => `<i class="${k < b.stars ? 'on' : ''}">★</i>`).join('');
         btn.innerHTML = unlocked
-          ? `<span class="lv-no">${id}</span><span class="lv-name">${L.name}</span><span class="lv-stars">${starsHtml}</span>`
+          ? `<span class="lv-no">${id}</span><span class="lv-stars">${starsHtml}</span>`
           : `<span class="lv-no">${id}</span><span class="lock"></span>`;
         grid.appendChild(btn);
       }
@@ -3293,6 +3502,7 @@ body {
   }
 
   function showSelect() {
+    if (portal && portal.enabled) { portal.gameplayStop(); portal.clearContext(); }
     G.screen = 'select';
     G.paused = false;
     hideAllModals();
@@ -3384,11 +3594,12 @@ body {
     $('btnContinue').addEventListener('click', () => { sfx.click(); startLevel(G.save.lastLevel); });
     $('btnSelect').addEventListener('click', () => { sfx.click(); showSelect(); });
     $('btnHelp').addEventListener('click', () => { sfx.click(); showModal('modalHelp'); });
-    $('btnSound').addEventListener('click', () => {
-      G.save.muted = !G.save.muted; persist(); updateHome();
-      if (!G.save.muted) sfx.click();
-    });
+    $('btnSound').addEventListener('click', toggleSound);
     $('btnHelpClose').addEventListener('click', () => { sfx.click(); hideModal('modalHelp'); });
+    $('btnPrivacy').addEventListener('click', openPrivacy);
+    $('btnHelpPrivacy').addEventListener('click', openPrivacy);
+    $('btnPausePrivacy').addEventListener('click', openPrivacy);
+    $('btnPrivacyClose').addEventListener('click', () => { sfx.click(); hideModal('modalPrivacy'); });
     $('btnSelectBack').addEventListener('click', () => { sfx.click(); showHome(); });
 
     $('selectList').addEventListener('click', (e) => {
@@ -3403,16 +3614,17 @@ body {
       sfx.click();
       G.paused = true;
       G.pointer.down = false;
+      portalGameplayStop();
       updatePauseModal();
       showModal('modalPause');
     });
-    $('btnResume').addEventListener('click', () => { sfx.click(); hideModal('modalPause'); G.paused = false; });
+    $('btnResume').addEventListener('click', () => {
+      sfx.click(); hideModal('modalPause'); G.paused = false;
+      if (portal && portal.enabled) portal.gameplayStart();
+    });
     $('btnPauseRestart').addEventListener('click', () => { sfx.click(); startLevel(G.levelId); });
     $('btnPauseSelect').addEventListener('click', () => { sfx.click(); showSelect(); });
-    $('btnPauseSound').addEventListener('click', () => {
-      G.save.muted = !G.save.muted; persist(); updatePauseModal();
-      if (!G.save.muted) sfx.click();
-    });
+    $('btnPauseSound').addEventListener('click', toggleSound);
 
     $('btnNext').addEventListener('click', () => { sfx.click(); startLevel(Math.min(100, G.levelId + 1)); });
     $('btnAgain').addEventListener('click', () => { sfx.click(); startLevel(G.levelId); });
@@ -3421,20 +3633,27 @@ body {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && G.screen === 'play' && G.phase === 'aim' && !G.paused) {
         G.paused = true;
+        portalGameplayStop();
         updatePauseModal();
         showModal('modalPause');
       }
     });
+    // iOS can suspend the AudioContext after interruptions; revive it on a real gesture.
+    const reviveAudio = () => {
+      if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+    };
+    document.addEventListener('touchend', reviveAudio, { passive: true });
+    document.addEventListener('click', reviveAudio);
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (G.screen === 'play' && G.phase !== 'won' && G.phase !== 'lost' && !$('modalPause').classList.contains('show') && !$('modalResult').classList.contains('show')) {
-          G.paused = true; G.pointer.down = false; updatePauseModal(); showModal('modalPause');
+          G.paused = true; G.pointer.down = false; portalGameplayStop(); updatePauseModal(); showModal('modalPause');
         }
       }
     });
   }
   function updatePauseModal() {
-    $('btnPauseSound').textContent = `SOUND: ${G.save.muted ? 'OFF' : 'ON'}`;
+    updateSoundUI();
   }
 
   // ── 启动 ──────────────────────────────────────────────────────
@@ -3444,11 +3663,18 @@ body {
     G.unlockAll = params.get('unlock') === 'all';
     resize();
     bindEvents();
-    showHome();
+    setupPortal();
     const startId = parseInt(params.get('level'), 10);
-    if (startId >= 1 && startId <= 100 && (G.unlockAll || startId <= G.save.unlocked)) {
+    const canStart = startId >= 1 && startId <= 100 && (G.unlockAll || startId <= G.save.unlocked);
+    if (canStart) {
       startLevel(startId);
+    } else if (portal && portal.enabled && !portal.forceMenu) {
+      // CrazyGames: land players directly in gameplay (Full requirement)
+      startLevel(clamp(G.save.lastLevel || 1, 1, 100));
+    } else {
+      showHome();
     }
+    updateSoundUI();
     requestAnimationFrame(frame);
   }
 
@@ -3456,7 +3682,7 @@ body {
   else init();
 
   // 供测试与调试使用（不参与界面逻辑）
-  window.__RING_GAME__ = { G, LEVELS, startLevel, showHome, showSelect, computeAim, worldToScreen, proj, PHYS, itemWorldX, itemWorldD };
+  window.__RING_GAME__ = { G, LEVELS, startLevel, showHome, showSelect, computeAim, worldToScreen, proj, PHYS, itemWorldX, itemWorldD, portal };
 })();
 
 </script>
